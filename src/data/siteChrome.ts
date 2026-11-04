@@ -45,7 +45,7 @@ export const SITE_CHROME = {
     sectionSubtitle:
       'Pinguins, trigêmeos, uma vizinha misteriosa e amigos gigantes do mar e do céu.',
     tabs: {
-      all: 'Todos os 10',
+      all: 'Todos',
       grownups: 'Freddie, Lolla e Pais',
       babies: 'Os Trigêmeos',
       guardians: 'Guardiões e Vizinha',
