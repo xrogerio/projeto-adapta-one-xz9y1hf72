@@ -110,22 +110,32 @@ export default function Index() {
             </div>
           )}
 
-          {/* Main Title */}
-          <h1 className="font-heading font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-slate-900 leading-[1.08] mb-4">
-            {data.hero.titleMain.includes('&') ? (
-              <>
-                {data.hero.titleMain.split('&')[0]}
-                <span className="text-orange-500">&</span>
-                {data.hero.titleMain.split('&').slice(1).join('&')}
-              </>
-            ) : (
-              data.hero.titleMain
-            )}
-          </h1>
-          {data.hero.titleSub && (
-            <div className="font-heading font-bold text-2xl sm:text-3xl md:text-4xl text-sky-700 tracking-tight mb-6">
-              {data.hero.titleSub}
-            </div>
+          {/* Main Title: imagem do herói (admin) substitui título e subtítulo; sem imagem, texto */}
+          {data.hero.image ? (
+            <img
+              src={data.hero.image}
+              alt={[data.hero.titleMain, data.hero.titleSub].filter(Boolean).join(' ')}
+              className="block mx-auto w-auto h-auto max-w-[min(100%,560px)] sm:max-w-[min(100%,720px)] mb-6 bg-transparent border-0 shadow-none rounded-none"
+            />
+          ) : (
+            <>
+              <h1 className="font-heading font-extrabold text-4xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight text-slate-900 leading-[1.08] mb-4">
+                {data.hero.titleMain.includes('&') ? (
+                  <>
+                    {data.hero.titleMain.split('&')[0]}
+                    <span className="text-orange-500">&</span>
+                    {data.hero.titleMain.split('&').slice(1).join('&')}
+                  </>
+                ) : (
+                  data.hero.titleMain
+                )}
+              </h1>
+              {data.hero.titleSub && (
+                <div className="font-heading font-bold text-2xl sm:text-3xl md:text-4xl text-sky-700 tracking-tight mb-6">
+                  {data.hero.titleSub}
+                </div>
+              )}
+            </>
           )}
 
           {/* Tagline Callout */}
