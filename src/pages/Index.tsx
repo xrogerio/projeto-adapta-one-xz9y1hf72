@@ -29,11 +29,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { CharacterAvatar } from '@/components/CharacterAvatar'
 import { HeroBackgroundVideo } from '@/components/HeroBackgroundVideo'
 import { CharacterCoverFlow } from '@/components/CharacterCoverFlow'
+import { CharacterDetailCard } from '@/components/CharacterDetailCard'
 import { useSiteData } from '@/hooks/useSiteData'
 
 export default function Index() {
   const data = useSiteData()
   const [activeTab, setActiveTab] = useState<'all' | 'babies' | 'grownups' | 'guardians'>('all')
+  const [selectedCharacterId, setSelectedCharacterId] = useState<string | undefined>(undefined)
 
   const characters = data.characters
   const filteredCharacters = characters.filter((char) => {
@@ -55,6 +57,10 @@ export default function Index() {
     }
     return true
   })
+
+  // Personagem exibido: o selecionado no carrossel; se ele saiu da lista filtrada, o primeiro.
+  const activeCharacter =
+    filteredCharacters.find((char) => char.id === selectedCharacterId) ?? filteredCharacters[0]
 
   const heroYoutubeUrl =
     data.hero.youtubeChannelUrl || data.hero.primaryCtaUrl || 'https://www.youtube.com'
@@ -320,49 +326,19 @@ export default function Index() {
             ))}
           </div>
 
-          {/* Character Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCharacters.map((char) => (
-              <Card
-                key={char.id}
-                className="group rounded-3xl border border-slate-200/80 bg-white shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col"
-              >
-                <CardContent className="p-6 flex flex-col flex-1">
-                  <div className="flex items-start justify-between gap-4 mb-4">
-                    <CharacterAvatar
-                      type={char.avatarType}
-                      name={char.name}
-                      accentColor={char.accentColor}
-                      imageUrl={char.image}
-                      className="w-20 h-20 shrink-0"
-                    />
-                    <Badge
-                      variant="secondary"
-                      className="font-bold text-xs px-2.5 py-1 rounded-full whitespace-nowrap"
-                      style={{
-                        backgroundColor: `${char.accentColor}18`,
-                        color: char.accentColor,
-                        borderColor: `${char.accentColor}30`,
-                      }}
-                    >
-                      {char.ageOrRole}
-                    </Badge>
-                  </div>
-
-                  <h3 className="font-heading font-bold text-xl text-slate-900 mb-2 group-hover:text-sky-600 transition-colors">
-                    {char.name}
-                  </h3>
-
-                  <p className="text-slate-600 text-sm leading-relaxed flex-1">
-                    {char.description}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          {/* Card do personagem selecionado no carrossel */}
+          {activeCharacter && (
+            <div className="mb-10">
+              <CharacterDetailCard character={activeCharacter} />
+            </div>
+          )}
 
           {/* Carrossel interativo de personagens (cover-flow) */}
-          <CharacterCoverFlow characters={characters} />
+          <CharacterCoverFlow
+            characters={filteredCharacters}
+            selectedId={activeCharacter?.id}
+            onSelectedChange={setSelectedCharacterId}
+          />
         </div>
       </section>
 

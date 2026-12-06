@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import type { ComponentProps, CSSProperties, KeyboardEvent, PointerEvent } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,10 @@ export interface CoverFlowCharacter {
 
 interface CharacterCoverFlowProps {
   characters: CoverFlowCharacter[]
+  /** Id do personagem selecionado (controlado pelo pai). */
+  selectedId: string | undefined
+  /** Chamado quando a seleção muda por clique, arrasto, teclado, hover ou botões. */
+  onSelectedChange: (id: string) => void
 }
 
 /** Distância (em px) que o arrasto precisa ter para trocar de item. */
@@ -31,19 +35,28 @@ function itemStyle(offset: number): CSSProperties {
   }
 }
 
-export function CharacterCoverFlow({ characters }: CharacterCoverFlowProps) {
-  const [requestedIndex, setIndex] = useState(0)
+export function CharacterCoverFlow({
+  characters,
+  selectedId,
+  onSelectedChange,
+}: CharacterCoverFlowProps) {
   const dragStartX = useRef<number | null>(null)
   const dragged = useRef(false)
 
   const count = characters.length
   if (count === 0) return null
 
-  // Mantém o índice válido caso a lista de personagens mude.
-  const index = Math.min(requestedIndex, count - 1)
+  // Índice derivado da seleção do pai; cai para o primeiro se o id não estiver na lista.
+  const found = characters.findIndex((char) => char.id === selectedId)
+  const index = found === -1 ? 0 : found
+
+  const select = (i: number) => {
+    const char = characters[i]
+    if (char) onSelectedChange(char.id)
+  }
 
   const go = (delta: number) => {
-    setIndex((current) => Math.min(Math.max(Math.min(current, count - 1) + delta, 0), count - 1))
+    select(Math.min(Math.max(index + delta, 0), count - 1))
   }
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -100,14 +113,14 @@ export function CharacterCoverFlow({ characters }: CharacterCoverFlowProps) {
               aria-current={isSelected ? 'true' : undefined}
               tabIndex={Math.abs(offset) > 3 ? -1 : undefined}
               onMouseEnter={() => {
-                if (dragStartX.current === null) setIndex(i)
+                if (dragStartX.current === null) select(i)
               }}
               onClick={() => {
                 if (dragged.current) {
                   dragged.current = false
                   return
                 }
-                setIndex(i)
+                select(i)
               }}
               style={itemStyle(offset)}
               className={`absolute top-1/2 left-1/2 w-[160px] h-[210px] sm:w-[220px] sm:h-[290px] rounded-3xl bg-white border border-slate-200/80 p-2.5 sm:p-3 shadow-md cursor-pointer transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
