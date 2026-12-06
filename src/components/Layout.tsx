@@ -134,8 +134,8 @@ export default function Layout() {
       <header
         className={`fixed top-[28px] left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled
-            ? 'bg-white/95 backdrop-blur-md shadow-md border-b border-sky-100 py-2.5'
-            : 'bg-white/80 backdrop-blur-sm py-4'
+            ? 'bg-sky-100/95 backdrop-blur-md shadow-md border-b border-sky-100 py-2.5'
+            : 'bg-sky-100/80 backdrop-blur-sm py-4'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
