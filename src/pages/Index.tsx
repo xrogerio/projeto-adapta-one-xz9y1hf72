@@ -179,11 +179,11 @@ export default function Index() {
           )}
 
           {/* Quick Mascot Preview Row */}
-          <div className="mt-12 flex items-center justify-center -space-x-6 sm:-space-x-[72px]">
+          <div className="mt-12 flex items-center justify-center -space-x-4 sm:-space-x-[50px]">
             {characters.slice(0, 5).map((char) => (
               <div
                 key={char.id}
-                className="w-[80px] h-[80px] sm:w-[280px] sm:h-[280px] rounded-[22px] sm:rounded-[80px] bg-white p-1.5 sm:p-5 shadow-md sm:shadow-xl border-[3px] sm:border-[10px] border-white hover:scale-110 hover:z-20 transition-all cursor-pointer"
+                className="w-14 h-14 sm:w-[196px] sm:h-[196px] rounded-[16px] sm:rounded-[56px] bg-white p-0 shadow-md sm:shadow-xl border-[3px] sm:border-[10px] border-white hover:scale-110 hover:z-20 transition-all cursor-pointer"
                 title={`${char.name} (${char.ageOrRole})`}
               >
                 <CharacterAvatar
@@ -191,7 +191,7 @@ export default function Index() {
                   name={char.name}
                   accentColor={char.accentColor}
                   imageUrl={char.image}
-                  className="w-full h-full rounded-[14px] sm:rounded-[60px]"
+                  className="w-full h-full rounded-[13px] sm:rounded-[46px]"
                 />
               </div>
             ))}

@@ -18,10 +18,10 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
   // SVG illustrations designed specially for Antarctica penguin and animal theme
   return (
     <div
-      className={`relative rounded-3xl p-2 flex items-center justify-center shadow-inner overflow-hidden select-none transition-transform duration-300 group-hover:scale-105 ${className}`}
+      className={`relative flex items-center justify-center shadow-inner overflow-hidden select-none transition-transform duration-300 group-hover:scale-105 ${className}`}
       style={{
         background: `radial-gradient(circle at 30% 30%, #ffffff, ${accentColor}15, ${accentColor}30)`,
-        border: `2px solid ${accentColor}40`,
+        border: imageUrl ? 'none' : `2px solid ${accentColor}40`,
       }}
     >
       {/* Background glow circle */}
@@ -34,11 +34,7 @@ export const CharacterAvatar: React.FC<CharacterAvatarProps> = ({
 
       {/* Imagem enviada pelo painel substitui a arte vetorial */}
       {imageUrl && (
-        <img
-          src={imageUrl}
-          alt={name}
-          className="w-full h-full object-cover rounded-[18px] relative z-10"
-        />
+        <img src={imageUrl} alt={name} className="w-full h-full object-cover relative z-10" />
       )}
 
       {/* SVG Character Art (usado quando não há imagem enviada) */}
