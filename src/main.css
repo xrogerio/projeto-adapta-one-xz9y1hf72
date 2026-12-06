@@ -129,4 +129,29 @@
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.1);
   }
+
+  /* Entrada em cascata (stagger) dos avatares/cards da seção Personagens quando
+     o filtro de grupo muda; desligada para quem prefere menos movimento. */
+  @keyframes char-stagger-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .animate-char-stagger {
+    opacity: 0;
+    animation: char-stagger-in 420ms ease-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-char-stagger {
+      opacity: 1;
+      animation: none;
+    }
+  }
 }

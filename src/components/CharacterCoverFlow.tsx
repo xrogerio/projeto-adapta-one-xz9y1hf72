@@ -19,6 +19,11 @@ interface CharacterCoverFlowProps {
   selectedId: string | undefined
   /** Chamado quando a seleção muda por clique, arrasto, teclado, hover ou botões. */
   onSelectedChange: (id: string) => void
+  /**
+   * Identificador do filtro ativo (grupo ou 'all'). Mudar a chave reanima a
+   * entrada em cascata dos avatares; o container em si nunca é recriado.
+   */
+  filterKey: string
 }
 
 /** Distância (em px) que o arrasto precisa ter para trocar de item. */
@@ -39,6 +44,7 @@ export function CharacterCoverFlow({
   characters,
   selectedId,
   onSelectedChange,
+  filterKey,
 }: CharacterCoverFlowProps) {
   const dragStartX = useRef<number | null>(null)
   const dragged = useRef(false)
@@ -90,10 +96,12 @@ export function CharacterCoverFlow({
 
   return (
     <div className="mt-16">
+      {/* Mesmo elemento DOM em qualquer filtro: só o conteúdo e a chave de animação mudam. */}
       <div
         role="region"
         aria-roledescription="carrossel"
         aria-label="Personagens em destaque"
+        key={filterKey}
         onKeyDown={handleKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -122,18 +130,25 @@ export function CharacterCoverFlow({
                 }
                 select(i)
               }}
-              style={itemStyle(offset)}
               className={`absolute top-1/2 left-1/2 w-[160px] h-[210px] sm:w-[220px] sm:h-[290px] rounded-3xl bg-white border border-slate-200/80 p-2.5 sm:p-3 shadow-md cursor-pointer transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 ${
                 isSelected ? 'shadow-xl ring-2 ring-sky-200' : 'hover:shadow-lg'
               } ${Math.abs(offset) > 3 ? 'invisible' : ''}`}
+              style={itemStyle(offset)}
             >
-              <CharacterAvatar
-                type={char.avatarType}
-                name={char.name}
-                accentColor={char.accentColor}
-                imageUrl={char.image}
-                className="w-full h-full rounded-2xl"
-              />
+              {/* O stagger anima este wrapper interno: assim ele nunca disputa o
+                  transform inline do cover-flow do botão externo. */}
+              <div
+                className="animate-char-stagger w-full h-full rounded-2xl"
+                style={{ animationDelay: `${i * 45}ms` }}
+              >
+                <CharacterAvatar
+                  type={char.avatarType}
+                  name={char.name}
+                  accentColor={char.accentColor}
+                  imageUrl={char.image}
+                  className="w-full h-full rounded-2xl"
+                />
+              </div>
             </button>
           )
         })}

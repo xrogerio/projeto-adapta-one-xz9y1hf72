@@ -38,28 +38,40 @@ export default function Index() {
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null)
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | undefined>(undefined)
 
-  // O carrossel usa sempre a lista completa, para permitir escolher qualquer personagem.
-  const characters = data.characters
+  const allCharacters = data.characters
   const groups = data.characterGroups
 
-  // Personagem do carrossel: o selecionado; se não existir, o primeiro.
+  // Filtro ÚNICO para carrossel e cards: com grupo ativo, só os membros dele;
+  // em "Todos", a lista completa (inclusive personagens sem grupo).
+  const filteredCharacters = activeGroupId
+    ? allCharacters.filter((char) => char.groupIds.includes(activeGroupId))
+    : allCharacters
+
+  // Nome do grupo ativo (para o chip e o subtítulo de contagem).
+  const activeGroup = groups.find((g) => g.id === activeGroupId)
+
+  // Personagem do carrossel: o selecionado, se estiver na lista filtrada; senão o primeiro dela.
   const activeCharacter =
-    characters.find((char) => char.id === selectedCharacterId) ?? characters[0]
+    filteredCharacters.find((char) => char.id === selectedCharacterId) ?? filteredCharacters[0]
 
-  // Cards do grupo ativo: personagens que têm esse grupo entre os seus (vários grupos por personagem).
-  const groupMembers = activeGroupId
-    ? characters.filter((char) => char.groupIds.includes(activeGroupId))
-    : []
+  // Nome de cada grupo de um personagem, para os chips do card.
+  const groupNamesOf = (char: (typeof allCharacters)[number]) =>
+    char.groupIds
+      .map((id) => groups.find((g) => g.id === id)?.name)
+      .filter((name): name is string => !!name)
 
-  // O grupo manda nos cards, exceto quando o personagem do carrossel não pertence a ele (bypass).
-  const showGroupCards =
-    activeGroupId !== null && !!activeCharacter?.groupIds.includes(activeGroupId)
+  // Subtítulo com a contagem do filtro ativo.
+  const filterCount = filteredCharacters.length
+  const filterSubtitle = activeGroupId
+    ? `${filterCount} ${filterCount === 1 ? 'personagem' : 'personagens'} em ${activeGroup?.name ?? 'grupo'}`
+    : `${filterCount} ${filterCount === 1 ? 'personagem' : 'personagens'}`
 
-  // Trocar de grupo move o carrossel para o grupo; se o último avatar já é do grupo, ele fica.
+  // Trocar de grupo move o carrossel para o primeiro membro dele, salvo se o
+  // avatar atual já pertencer ao grupo (então ele fica onde está).
   const selectGroup = (groupId: string | null) => {
     setActiveGroupId(groupId)
     if (groupId === null || activeCharacter?.groupIds.includes(groupId)) return
-    const first = characters.find((char) => char.groupIds.includes(groupId))
+    const first = allCharacters.find((char) => char.groupIds.includes(groupId))
     if (first) setSelectedCharacterId(first.id)
   }
 
@@ -198,7 +210,7 @@ export default function Index() {
 
           {/* Quick Mascot Preview Row */}
           <div className="mt-12 flex items-center justify-center -space-x-4 sm:-space-x-[50px]">
-            {characters.slice(0, 5).map((char) => (
+            {allCharacters.slice(0, 5).map((char) => (
               <div
                 key={char.id}
                 className="w-14 h-14 sm:w-[196px] sm:h-[196px] rounded-[16px] sm:rounded-[56px] bg-white p-0 shadow-md sm:shadow-xl border-[3px] sm:border-[10px] border-white hover:scale-110 hover:z-20 transition-all cursor-pointer"
@@ -333,28 +345,53 @@ export default function Index() {
             ))}
           </div>
 
-          {/* Carrossel interativo de personagens (cover-flow): lista completa */}
+          {/* Subtítulo com a contagem do filtro ativo (anunciado a leitores de tela) */}
+          <p
+            aria-live="polite"
+            className="text-center text-sm sm:text-base font-semibold text-slate-500 -mt-6 mb-4"
+          >
+            {filterSubtitle}
+          </p>
+
+          {/* Carrossel ÚNICO e fixo (mesma posição/tamanho em qualquer grupo):
+              seu conteúdo segue sempre o mesmo filtro dos cards. */}
           <CharacterCoverFlow
-            characters={characters}
+            characters={filteredCharacters}
             selectedId={activeCharacter?.id}
             onSelectedChange={setSelectedCharacterId}
+            filterKey={activeGroupId ?? 'all'}
           />
 
-          {/* Cards: todos do grupo ativo, ou só o personagem do carrossel (bypass) */}
-          {activeGroupId && groupMembers.length === 0 ? (
+          {/* Cards: também seguem o filtro (membros do grupo ativo ou, em
+              "Todos", apenas o personagem do carrossel). */}
+          {activeGroupId && filteredCharacters.length === 0 ? (
             <p className="mt-10 text-center text-slate-600">
               Este grupo ainda não tem personagens.
             </p>
-          ) : showGroupCards ? (
+          ) : activeGroupId ? (
             <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
-              {groupMembers.map((char) => (
-                <CharacterDetailCard key={char.id} character={char} />
+              {filteredCharacters.map((char) => (
+                <div
+                  key={char.id}
+                  className="animate-char-stagger"
+                  style={{ animationDelay: `${filteredCharacters.indexOf(char) * 70}ms` }}
+                >
+                  <CharacterDetailCard
+                    character={{
+                      ...char,
+                      groupNames: groupNamesOf(char),
+                      single: false,
+                    }}
+                  />
+                </div>
               ))}
             </div>
           ) : (
             activeCharacter && (
               <div className="mt-10">
-                <CharacterDetailCard character={activeCharacter} />
+                <div className="animate-char-stagger">
+                  <CharacterDetailCard character={{ ...activeCharacter, single: true }} />
+                </div>
               </div>
             )
           )}
