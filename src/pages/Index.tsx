@@ -321,7 +321,7 @@ export default function Index() {
           <div
             role="group"
             aria-label="Filtrar personagens por grupo"
-            className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2"
+            className="flex flex-wrap items-center justify-center gap-2 mb-10"
           >
             {(
               [
