@@ -78,7 +78,7 @@ export default function Index() {
           ========================================================= */}
       <section
         id="inicio"
-        className="relative min-h-[92vh] flex items-center justify-center pt-8 pb-20 px-4 sm:px-6 lg:px-8 bg-antarctica-gradient"
+        className="relative min-h-[92vh] flex items-center justify-center pt-[150px] sm:pt-[160px] pb-20 px-4 sm:px-6 lg:px-8 bg-antarctica-gradient"
       >
         {/* Vídeo do YouTube como marca-d'água atrás do conteúdo (configurado no admin) */}
         <HeroBackgroundVideo url={data.hero.backgroundVideoUrl} />
