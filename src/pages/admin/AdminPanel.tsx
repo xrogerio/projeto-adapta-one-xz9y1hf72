@@ -223,9 +223,9 @@ const CHARACTERS_CONFIG: ListSectionConfig = {
     { name: 'accentColor', label: 'Cor de destaque (hex)' },
     {
       name: 'group',
-      label: 'Grupo',
+      label: 'Grupos (marque todos os grupos do personagem)',
       relation: 'character_groups',
-      placeholder: 'Sem grupo',
+      multi: true,
       addLabel: '+ Adicionar novo grupo',
       createLabel: 'Nome do grupo',
     },

@@ -29,9 +29,22 @@ export interface CharacterRow {
   description: string
   avatarType: string
   accentColor: string
-  /** Id do grupo (character_groups) ao qual o personagem pertence; vazio = sem grupo. */
-  groupId: string
+  /** Ids dos grupos (character_groups) a que o personagem pertence; vazio = sem grupo. */
+  groupIds: string[]
   image: string
+}
+
+/**
+ * Normaliza o campo `group` do registro: hoje é um array de ids (relação
+ * multi-select); registros antigos podem ter um id único (string).
+ */
+function asGroupIdArray(value: unknown): string[] {
+  if (Array.isArray(value)) {
+    return value.map((v) => String(v)).filter((v) => v !== '')
+  }
+  if (value === null || value === undefined) return []
+  const s = String(value)
+  return s === '' ? [] : [s]
 }
 
 export interface CharacterGroupRow {
@@ -277,7 +290,7 @@ export function buildStaticSiteData(): SiteData {
       description: c.description,
       avatarType: c.avatarType,
       accentColor: c.accentColor,
-      groupId: CHAR_GROUPS[c.id] ?? 'grownups',
+      groupIds: [CHAR_GROUPS[c.id] ?? 'grownups'],
       image: '',
     })),
     // Fallback: os três grupos estáticos da seção (ids = agrupamento padrão).
@@ -590,7 +603,7 @@ export async function loadSiteData(): Promise<SiteData> {
         description: asString(r.description, ''),
         avatarType: asString(r.avatarType, 'penguin-boy'),
         accentColor: asString(r.accentColor, '#0ea5e9'),
-        groupId: asString(r.group, ''),
+        groupIds: asGroupIdArray(r.group),
         image: filesUrl('characters', asString(r.id, ''), asString(r.image, '')),
       }),
     )

@@ -46,19 +46,20 @@ export default function Index() {
   const activeCharacter =
     characters.find((char) => char.id === selectedCharacterId) ?? characters[0]
 
-  // Cards do grupo ativo (lista vazia sem grupo).
+  // Cards do grupo ativo: personagens que têm esse grupo entre os seus (vários grupos por personagem).
   const groupMembers = activeGroupId
-    ? characters.filter((char) => char.groupId === activeGroupId)
+    ? characters.filter((char) => char.groupIds.includes(activeGroupId))
     : []
 
-  // O grupo manda nos cards, exceto quando o personagem do carrossel é de outro grupo (bypass).
-  const showGroupCards = activeGroupId !== null && activeCharacter?.groupId === activeGroupId
+  // O grupo manda nos cards, exceto quando o personagem do carrossel não pertence a ele (bypass).
+  const showGroupCards =
+    activeGroupId !== null && !!activeCharacter?.groupIds.includes(activeGroupId)
 
   // Trocar de grupo move o carrossel para o grupo; se o último avatar já é do grupo, ele fica.
   const selectGroup = (groupId: string | null) => {
     setActiveGroupId(groupId)
-    if (groupId === null || activeCharacter?.groupId === groupId) return
-    const first = characters.find((char) => char.groupId === groupId)
+    if (groupId === null || activeCharacter?.groupIds.includes(groupId)) return
+    const first = characters.find((char) => char.groupIds.includes(groupId))
     if (first) setSelectedCharacterId(first.id)
   }
 

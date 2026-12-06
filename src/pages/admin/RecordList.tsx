@@ -8,6 +8,20 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 
+/** Marcados do campo no rascunho (ids separados por vírgula). */
+function selectedIds(value: string): string[] {
+  return value
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => s !== '')
+}
+
+/** Liga/desliga um id na seleção múltipla do rascunho. */
+function toggleId(value: string, id: string): string {
+  const ids = selectedIds(value)
+  return (ids.includes(id) ? ids.filter((v) => v !== id) : [...ids, id]).join(',')
+}
+
 /** Campo de texto do editor de registro. */
 function ItemField({
   label,
@@ -16,6 +30,7 @@ function ItemField({
   textarea = false,
   placeholder,
   options,
+  multi = false,
 }: {
   label: string
   value: string
@@ -24,14 +39,47 @@ function ItemField({
   placeholder?: string
   /** Opções de uma relação (ex.: grupos); quando presente, vira seleção. */
   options?: RelationOption[]
+  /** Seleção múltipla (checkboxes) — salva um array de ids no registro. */
+  multi?: boolean
 }) {
   const id = `item-${label.replace(/\s+/g, '-').toLowerCase()}`
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-xs font-bold text-slate-600">
+      <Label htmlFor={multi ? undefined : id} className="text-xs font-bold text-slate-600">
         {label}
       </Label>
-      {options ? (
+      {options && multi ? (
+        <div
+          role="group"
+          aria-label={label}
+          className="flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-3"
+        >
+          {options.length === 0 && (
+            <p className="text-xs text-slate-400 italic">Nenhuma opção cadastrada ainda.</p>
+          )}
+          {options.map((o) => {
+            const checked = selectedIds(value).includes(o.value)
+            return (
+              <label
+                key={o.value}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
+                  checked
+                    ? 'border-sky-500 bg-sky-50 text-sky-800'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => onChange(toggleId(value, o.value))}
+                  className="h-3.5 w-3.5 accent-sky-600"
+                />
+                {o.label}
+              </label>
+            )
+          })}
+        </div>
+      ) : options ? (
         <select
           id={id}
           value={value}
@@ -102,6 +150,8 @@ export function RecordList({
     label: string
     textarea?: boolean
     placeholder?: string
+    /** Relação multi (ex.: grupos do personagem): checkboxes, salva array. */
+    multi?: boolean
   }>
   /** Preview opcional do campo de arquivo (Personagens). */
   renderAvatar?: (rec: Record<string, unknown> & { id: string }) => React.ReactNode
@@ -121,7 +171,12 @@ export function RecordList({
       const next: Record<string, string> = {}
       for (const f of fields) {
         const raw = rec[f.name]
-        next[f.name] = typeof raw === 'string' ? raw : raw == null ? '' : String(raw)
+        if (f.multi) {
+          // Relação multi: o registro guarda um array de ids (ou id único legado).
+          next[f.name] = (Array.isArray(raw) ? raw : raw ? [raw] : []).join(',')
+        } else {
+          next[f.name] = typeof raw === 'string' ? raw : raw == null ? '' : String(raw)
+        }
       }
       setDraft(next)
       setEditingId(rec.id)
@@ -160,7 +215,9 @@ export function RecordList({
             continue
           }
         }
-        payload[key] = newVal
+        // Relação multi (grupos): rascunho "id1,id2" vira array de ids.
+        const fieldDef = fields.find((f) => f.name === key)
+        payload[key] = fieldDef?.multi ? selectedIds(String(newVal)) : newVal
       }
 
       if (Object.keys(payload).length > 0) {
@@ -174,7 +231,7 @@ export function RecordList({
     } finally {
       setBusy(false)
     }
-  }, [collectionName, editingId, draft, records, error, reload, relationOptions])
+  }, [collectionName, editingId, draft, records, error, reload, relationOptions, fields])
 
   const addItem = useCallback(async () => {
     if (error) {
@@ -188,7 +245,15 @@ export function RecordList({
       const payload: Record<string, unknown> = { ...draft }
       // Relação vazia no novo item não é enviada (fica sem grupo)
       for (const key of Object.keys(relationOptions ?? {})) {
-        if (!payload[key]) delete payload[key]
+        const fieldDef = fields.find((f) => f.name === key)
+        if (fieldDef?.multi) {
+          // Multi: rascunho "id1,id2" vira array de ids.
+          const ids = selectedIds(String(payload[key] ?? ''))
+          if (ids.length > 0) payload[key] = ids
+          else delete payload[key]
+        } else if (!payload[key]) {
+          delete payload[key]
+        }
       }
       payload[sortField] = nextOrder
       await pb.collection(collectionName).create(payload)
@@ -200,7 +265,7 @@ export function RecordList({
     } finally {
       setBusy(false)
     }
-  }, [collectionName, draft, records, sortField, error, reload, relationOptions])
+  }, [collectionName, draft, records, sortField, error, reload, relationOptions, fields])
 
   const removeItem = useCallback(
     async (id: string) => {
@@ -285,6 +350,7 @@ export function RecordList({
                 textarea={f.textarea}
                 placeholder={f.placeholder}
                 options={relationOptions?.[f.name]}
+                multi={f.multi}
               />
             </div>
           ))}
@@ -320,6 +386,7 @@ export function RecordList({
                         textarea={f.textarea}
                         placeholder={f.placeholder}
                         options={relationOptions?.[f.name]}
+                        multi={f.multi}
                       />
                     </div>
                   ))}

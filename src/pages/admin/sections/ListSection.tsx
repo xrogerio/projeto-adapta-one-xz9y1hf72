@@ -20,6 +20,8 @@ export interface ListSectionConfig {
     label: string
     textarea?: boolean
     placeholder?: string
+    /** Relação multi (checkboxes, salva array de ids). */
+    multi?: boolean
     /** Coleção de relação (ex.: character_groups): vira seletor no formulário. */
     relation?: string
     /** Texto do botão de criar um novo item da relação, no topo da seção. */
