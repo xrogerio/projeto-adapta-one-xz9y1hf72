@@ -28,6 +28,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { CharacterAvatar } from '@/components/CharacterAvatar'
 import { HeroBackgroundVideo } from '@/components/HeroBackgroundVideo'
+import { CharacterCoverFlow } from '@/components/CharacterCoverFlow'
 import { useSiteData } from '@/hooks/useSiteData'
 
 export default function Index() {
