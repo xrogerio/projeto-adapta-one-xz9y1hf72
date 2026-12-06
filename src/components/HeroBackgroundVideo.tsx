@@ -26,14 +26,21 @@ export function HeroBackgroundVideo({ url }: HeroBackgroundVideoProps) {
     `&rel=0&modestbranding=1&playsinline=1&disablekb=1&iv_load_policy=3`
 
   return (
-    <div aria-hidden="true" className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+    <div
+      aria-hidden="true"
+      className="absolute inset-x-0 bottom-0 top-[40px] sm:top-[48px] z-0 overflow-hidden pointer-events-none"
+      style={{ containerType: 'size' }}
+    >
       <iframe
         src={src}
         title="Vídeo de fundo do herói"
         tabIndex={-1}
         allow="autoplay; encrypted-media"
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border-0 opacity-30"
-        style={{ width: 'max(100%, 177.78vh)', height: 'max(100%, 56.25vw)' }}
+        className="absolute left-1/2 top-0 -translate-x-1/2 border-0 opacity-30"
+        style={{
+          width: 'max(100cqw, 177.78cqh)',
+          height: 'calc(max(100cqw, 177.78cqh) * 9 / 16)',
+        }}
       />
       <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-sky-50/60 to-white/90" />
     </div>
