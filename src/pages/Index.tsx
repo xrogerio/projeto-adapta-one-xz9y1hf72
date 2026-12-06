@@ -173,7 +173,7 @@ export default function Index() {
               size="lg"
               className="w-full sm:w-auto bg-white/90 hover:bg-sky-50 text-sky-800 border-2 border-sky-300 font-bold text-base rounded-full shadow-sm hover:shadow-md transition-all px-8 py-6 gap-2"
             >
-              <a href={heroSecondaryHref}>
+              <a href={heroSecondaryHref} target="_blank" rel="noopener noreferrer">
                 <Music2 className="w-5 h-5 text-sky-600" />
                 {heroSecondaryLabel}
               </a>
