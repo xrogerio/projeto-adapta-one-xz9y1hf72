@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T18:44:27.926Z",
+  "generatedAt": "2026-12-06T18:59:37.748Z",
   "collections": [
     {
       "name": "users",
@@ -963,6 +963,13 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "group",
+          "type": "relation",
+          "required": false,
+          "system": false,
+          "collectionRef": "character_groups"
         }
       ],
       "indexes": ["CREATE INDEX idx_characters_order ON characters (sort_order)"]
@@ -1176,6 +1183,19 @@
         }
       ],
       "indexes": ["CREATE INDEX idx_social_links_order ON social_links (sort_order)"]
+    },
+    {
+      "name": "character_groups",
+      "type": "base",
+      "apiRules": {
+        "list": null,
+        "view": null,
+        "create": null,
+        "update": null,
+        "delete": null
+      },
+      "fields": [],
+      "indexes": []
     }
   ]
 }
