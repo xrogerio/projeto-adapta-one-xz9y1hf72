@@ -145,15 +145,15 @@ export default function Layout() {
             onClick={(e) => handleNavClick(e, '#inicio')}
             className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-sky-400 rounded-full"
           >
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-sky-500 via-sky-400 to-amber-400 p-0.5 shadow-md group-hover:scale-105 transition-transform">
+            <div className="w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-3xl bg-gradient-to-tr from-sky-500 via-sky-400 to-amber-400 p-0.5 shadow-md group-hover:scale-105 transition-transform">
               {menu.logo ? (
                 <img
                   src={menu.logo}
                   alt={menu.brandTitle}
-                  className="w-full h-full rounded-[14px] object-cover bg-slate-900"
+                  className="w-full h-full rounded-[30px] object-cover bg-white"
                 />
               ) : (
-                <div className="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center text-xl">
+                <div className="w-full h-full bg-white rounded-[30px] flex items-center justify-center text-4xl">
                   🐧
                 </div>
               )}
