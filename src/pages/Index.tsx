@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { CharacterAvatar } from '@/components/CharacterAvatar'
+import { HeroBackgroundVideo } from '@/components/HeroBackgroundVideo'
 import { useSiteData } from '@/hooks/useSiteData'
 
 export default function Index() {
@@ -79,6 +80,9 @@ export default function Index() {
         id="inicio"
         className="relative min-h-[92vh] flex items-center justify-center pt-8 pb-20 px-4 sm:px-6 lg:px-8 bg-antarctica-gradient"
       >
+        {/* Vídeo do YouTube como marca-d'água atrás do conteúdo (configurado no admin) */}
+        <HeroBackgroundVideo url={data.hero.backgroundVideoUrl} />
+
         {/* Decorative Floating Snowflakes / Ice Elements */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-12 left-10 text-sky-200/60 text-4xl animate-float-slow select-none">

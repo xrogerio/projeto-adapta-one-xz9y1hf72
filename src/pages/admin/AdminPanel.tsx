@@ -95,6 +95,10 @@ const HERO_CONFIG: SectionConfig = {
     { name: 'description', label: 'Descrição', type: 'textarea' },
     { name: 'meta', label: 'Meta (formato e faixa etária)' },
     { name: 'youtubeChannelUrl', label: 'URL do canal no YouTube' },
+    {
+      name: 'backgroundVideoUrl',
+      label: 'Vídeo de fundo do herói (link ou ID do YouTube)',
+    },
     { name: 'primaryCtaLabel', label: 'Botão principal — texto' },
     { name: 'primaryCtaUrl', label: 'Botão principal — URL' },
     { name: 'secondaryCtaLabel', label: 'Botão secundário — texto' },
