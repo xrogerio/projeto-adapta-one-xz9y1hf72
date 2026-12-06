@@ -326,19 +326,19 @@ export default function Index() {
             ))}
           </div>
 
-          {/* Card do personagem selecionado no carrossel */}
-          {activeCharacter && (
-            <div className="mb-10">
-              <CharacterDetailCard character={activeCharacter} />
-            </div>
-          )}
-
           {/* Carrossel interativo de personagens (cover-flow) */}
           <CharacterCoverFlow
             characters={filteredCharacters}
             selectedId={activeCharacter?.id}
             onSelectedChange={setSelectedCharacterId}
           />
+
+          {/* Card do personagem selecionado no carrossel (sem imagem) */}
+          {activeCharacter && (
+            <div className="mt-10">
+              <CharacterDetailCard character={activeCharacter} />
+            </div>
+          )}
         </div>
       </section>
 
