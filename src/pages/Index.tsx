@@ -360,6 +360,9 @@ export default function Index() {
               </Card>
             ))}
           </div>
+
+          {/* Carrossel interativo de personagens (cover-flow) */}
+          <CharacterCoverFlow characters={characters} />
         </div>
       </section>
 
