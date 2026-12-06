@@ -29,8 +29,14 @@ export interface CharacterRow {
   description: string
   avatarType: string
   accentColor: string
-  charGroup: string
+  /** Id do grupo (character_groups) ao qual o personagem pertence; vazio = sem grupo. */
+  groupId: string
   image: string
+}
+
+export interface CharacterGroupRow {
+  id: string
+  name: string
 }
 
 export interface EpisodeRow {
@@ -120,6 +126,7 @@ export interface SiteData {
     tabs: { all: string; grownups: string; babies: string; guardians: string }
   }
   characters: CharacterRow[]
+  characterGroups: CharacterGroupRow[]
   episodesSection: {
     sectionEyebrow: string
     sectionTitle: string
@@ -270,9 +277,15 @@ export function buildStaticSiteData(): SiteData {
       description: c.description,
       avatarType: c.avatarType,
       accentColor: c.accentColor,
-      charGroup: CHAR_GROUPS[c.id] ?? 'grownups',
+      groupId: CHAR_GROUPS[c.id] ?? 'grownups',
       image: '',
     })),
+    // Fallback: os três grupos estáticos da seção (ids = agrupamento padrão).
+    characterGroups: [
+      { id: 'grownups', name: SITE_CHROME.charactersSection.tabs.grownups },
+      { id: 'babies', name: SITE_CHROME.charactersSection.tabs.babies },
+      { id: 'guardians', name: SITE_CHROME.charactersSection.tabs.guardians },
+    ],
     episodesSection: {
       sectionEyebrow: d.episodes.sectionEyebrow,
       sectionTitle: d.episodes.sectionTitle,
@@ -394,6 +407,10 @@ export async function loadSiteData(): Promise<SiteData> {
         .collection('social_links')
         .getFullList({ sort: 'sort_order' })
         .catch(() => []),
+      pb
+        .collection('character_groups')
+        .getFullList({ sort: 'sort_order' })
+        .catch(() => []),
     ])
 
     const [
@@ -410,6 +427,7 @@ export async function loadSiteData(): Promise<SiteData> {
       episodesRaw,
       videosRaw,
       linksRaw,
+      groupsRaw,
     ] = results as unknown[]
 
     const menuRec = (menuRaw ?? {}) as Record<string, unknown>
@@ -572,11 +590,18 @@ export async function loadSiteData(): Promise<SiteData> {
         description: asString(r.description, ''),
         avatarType: asString(r.avatarType, 'penguin-boy'),
         accentColor: asString(r.accentColor, '#0ea5e9'),
-        charGroup: asString(r.charGroup, CHAR_GROUPS[asString(r.slug, '')] ?? 'grownups'),
+        groupId: asString(r.group, ''),
         image: filesUrl('characters', asString(r.id, ''), asString(r.image, '')),
       }),
     )
-    if (charRows.length) base.characters = charRows
+    if (charRows.length) {
+      base.characters = charRows
+      // Grupos do backend (mesmo vazios): substituem os grupos estáticos.
+      base.characterGroups = ((groupsRaw as Array<Record<string, unknown>>) ?? []).map((r, i) => ({
+        id: asString(r.id, 'static-' + i),
+        name: asString(r.name, ''),
+      }))
+    }
 
     const epRows: EpisodeRow[] = ((episodesRaw as Array<Record<string, unknown>>) ?? []).map(
       (r, i) => ({

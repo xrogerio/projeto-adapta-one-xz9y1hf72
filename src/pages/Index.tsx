@@ -34,33 +34,33 @@ import { useSiteData } from '@/hooks/useSiteData'
 
 export default function Index() {
   const data = useSiteData()
-  const [activeTab, setActiveTab] = useState<'all' | 'babies' | 'grownups' | 'guardians'>('all')
+  // null = "Todos" (sem grupo): o card mostra o personagem do carrossel.
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null)
   const [selectedCharacterId, setSelectedCharacterId] = useState<string | undefined>(undefined)
 
+  // O carrossel usa sempre a lista completa, para permitir escolher qualquer personagem.
   const characters = data.characters
-  const filteredCharacters = characters.filter((char) => {
-    if (activeTab === 'all') return true
-    if (activeTab === 'babies') {
-      if (char.charGroup === 'babies') return true
-      const idOrSlug = (char.slug || char.id).toLowerCase()
-      return ['lilly', 'pimpi', 'popo'].includes(idOrSlug)
-    }
-    if (activeTab === 'grownups') {
-      if (char.charGroup === 'grownups') return true
-      const idOrSlug = (char.slug || char.id).toLowerCase()
-      return ['freddie', 'lolla', 'atlas', 'amelia'].includes(idOrSlug)
-    }
-    if (activeTab === 'guardians') {
-      if (char.charGroup === 'guardians') return true
-      const idOrSlug = (char.slug || char.id).toLowerCase()
-      return ['aurora', 'hugo', 'bel'].includes(idOrSlug)
-    }
-    return true
-  })
+  const groups = data.characterGroups
 
-  // Personagem exibido: o selecionado no carrossel; se ele saiu da lista filtrada, o primeiro.
+  // Personagem do carrossel: o selecionado; se não existir, o primeiro.
   const activeCharacter =
-    filteredCharacters.find((char) => char.id === selectedCharacterId) ?? filteredCharacters[0]
+    characters.find((char) => char.id === selectedCharacterId) ?? characters[0]
+
+  // Cards do grupo ativo (lista vazia sem grupo).
+  const groupMembers = activeGroupId
+    ? characters.filter((char) => char.groupId === activeGroupId)
+    : []
+
+  // O grupo manda nos cards, exceto quando o personagem do carrossel é de outro grupo (bypass).
+  const showGroupCards = activeGroupId !== null && activeCharacter?.groupId === activeGroupId
+
+  // Trocar de grupo move o carrossel para o grupo; se o último avatar já é do grupo, ele fica.
+  const selectGroup = (groupId: string | null) => {
+    setActiveGroupId(groupId)
+    if (groupId === null || activeCharacter?.groupId === groupId) return
+    const first = characters.find((char) => char.groupId === groupId)
+    if (first) setSelectedCharacterId(first.id)
+  }
 
   const heroYoutubeUrl =
     data.hero.youtubeChannelUrl || data.hero.primaryCtaUrl || 'https://www.youtube.com'
@@ -304,19 +304,25 @@ export default function Index() {
             </p>
           </div>
 
-          {/* Character Filter Tabs */}
-          <div className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2">
-            {[
-              { id: 'all', label: data.charactersSection.tabs.all },
-              { id: 'grownups', label: data.charactersSection.tabs.grownups },
-              { id: 'babies', label: data.charactersSection.tabs.babies },
-              { id: 'guardians', label: data.charactersSection.tabs.guardians },
-            ].map((tab) => (
+          {/* Filtro por grupo: "Todos" mostra o personagem do carrossel; cada grupo mostra todos os seus cards */}
+          <div
+            role="group"
+            aria-label="Filtrar personagens por grupo"
+            className="flex items-center justify-center gap-2 mb-10 overflow-x-auto pb-2"
+          >
+            {(
+              [
+                { id: null, label: data.charactersSection.tabs.all },
+                ...groups.map((g) => ({ id: g.id as string | null, label: g.name })),
+              ] as { id: string | null; label: string }[]
+            ).map((tab) => (
               <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                key={tab.id ?? 'all'}
+                type="button"
+                aria-pressed={activeGroupId === tab.id}
+                onClick={() => selectGroup(tab.id)}
                 className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all whitespace-nowrap ${
-                  activeTab === tab.id
+                  activeGroupId === tab.id
                     ? 'bg-slate-900 text-white shadow-md'
                     : 'bg-white text-slate-600 hover:bg-slate-200 border border-slate-200'
                 }`}
@@ -326,18 +332,30 @@ export default function Index() {
             ))}
           </div>
 
-          {/* Carrossel interativo de personagens (cover-flow) */}
+          {/* Carrossel interativo de personagens (cover-flow): lista completa */}
           <CharacterCoverFlow
-            characters={filteredCharacters}
+            characters={characters}
             selectedId={activeCharacter?.id}
             onSelectedChange={setSelectedCharacterId}
           />
 
-          {/* Card do personagem selecionado no carrossel (sem imagem) */}
-          {activeCharacter && (
-            <div className="mt-10">
-              <CharacterDetailCard character={activeCharacter} />
+          {/* Cards: todos do grupo ativo, ou só o personagem do carrossel (bypass) */}
+          {activeGroupId && groupMembers.length === 0 ? (
+            <p className="mt-10 text-center text-slate-600">
+              Este grupo ainda não tem personagens.
+            </p>
+          ) : showGroupCards ? (
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+              {groupMembers.map((char) => (
+                <CharacterDetailCard key={char.id} character={char} />
+              ))}
             </div>
+          ) : (
+            activeCharacter && (
+              <div className="mt-10">
+                <CharacterDetailCard character={activeCharacter} />
+              </div>
+            )
           )}
         </div>
       </section>

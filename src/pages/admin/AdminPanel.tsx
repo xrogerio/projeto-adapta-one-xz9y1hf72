@@ -221,6 +221,14 @@ const CHARACTERS_CONFIG: ListSectionConfig = {
     { name: 'ageOrRole', label: 'Idade ou papel' },
     { name: 'description', label: 'Descrição', textarea: true },
     { name: 'accentColor', label: 'Cor de destaque (hex)' },
+    {
+      name: 'group',
+      label: 'Grupo',
+      relation: 'character_groups',
+      placeholder: 'Sem grupo',
+      addLabel: '+ Adicionar novo grupo',
+      createLabel: 'Nome do grupo',
+    },
   ],
 }
 

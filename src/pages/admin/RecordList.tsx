@@ -15,12 +15,15 @@ function ItemField({
   onChange,
   textarea = false,
   placeholder,
+  options,
 }: {
   label: string
   value: string
   onChange: (v: string) => void
   textarea?: boolean
   placeholder?: string
+  /** Opções de uma relação (ex.: grupos); quando presente, vira seleção. */
+  options?: RelationOption[]
 }) {
   const id = `item-${label.replace(/\s+/g, '-').toLowerCase()}`
   return (
@@ -28,7 +31,21 @@ function ItemField({
       <Label htmlFor={id} className="text-xs font-bold text-slate-600">
         {label}
       </Label>
-      {textarea ? (
+      {options ? (
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+        >
+          <option value="">{placeholder ?? 'Nenhum'}</option>
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      ) : textarea ? (
         <Textarea
           id={id}
           rows={3}
@@ -50,6 +67,12 @@ function ItemField({
   )
 }
 
+/** Opção de uma relação (id do registro e rótulo exibido). */
+export interface RelationOption {
+  value: string
+  label: string
+}
+
 /**
  * Lista CRUD de uma coleção de múltiplos registros (Personagens, Episódios):
  * lista ordenável visualmente, adicionar, editar inline e excluir.
@@ -65,6 +88,7 @@ export function RecordList({
   fields,
   renderAvatar,
   fileField,
+  relationOptions,
 }: {
   collectionName: string
   records: Array<Record<string, unknown> & { id: string }>
@@ -83,6 +107,8 @@ export function RecordList({
   renderAvatar?: (rec: Record<string, unknown> & { id: string }) => React.ReactNode
   /** Campo file para upload direto na lista (ex.: image dos personagens). */
   fileField?: string
+  /** Opções dos campos de relação, por nome do campo (ex.: grupo do personagem). */
+  relationOptions?: Record<string, RelationOption[]>
 }) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState<Record<string, string>>({})
@@ -129,7 +155,8 @@ export function RecordList({
             (typeof newVal === 'string' && newVal.trim() === '') ||
             (Array.isArray(newVal) && newVal.length === 0)
 
-          if (isCurrentFilled && isNewEmpty) {
+          // Campos de relação podem ser limpos (sem grupo): não aplicam a blindagem
+          if (isCurrentFilled && isNewEmpty && !relationOptions?.[key]) {
             continue
           }
         }
@@ -147,7 +174,7 @@ export function RecordList({
     } finally {
       setBusy(false)
     }
-  }, [collectionName, editingId, draft, records, error, reload])
+  }, [collectionName, editingId, draft, records, error, reload, relationOptions])
 
   const addItem = useCallback(async () => {
     if (error) {
@@ -159,6 +186,10 @@ export function RecordList({
       // Novo item vai para o fim da lista.
       const nextOrder = records.reduce((max, r) => Math.max(max, Number(r[sortField] ?? 0)), -1) + 1
       const payload: Record<string, unknown> = { ...draft }
+      // Relação vazia no novo item não é enviada (fica sem grupo)
+      for (const key of Object.keys(relationOptions ?? {})) {
+        if (!payload[key]) delete payload[key]
+      }
       payload[sortField] = nextOrder
       await pb.collection(collectionName).create(payload)
       adminSuccessToast('Item adicionado!')
@@ -169,7 +200,7 @@ export function RecordList({
     } finally {
       setBusy(false)
     }
-  }, [collectionName, draft, records, sortField, error, reload])
+  }, [collectionName, draft, records, sortField, error, reload, relationOptions])
 
   const removeItem = useCallback(
     async (id: string) => {
@@ -253,6 +284,7 @@ export function RecordList({
                 onChange={(v) => setDraft((p) => ({ ...p, [f.name]: v }))}
                 textarea={f.textarea}
                 placeholder={f.placeholder}
+                options={relationOptions?.[f.name]}
               />
             </div>
           ))}
@@ -287,6 +319,7 @@ export function RecordList({
                         onChange={(v) => setDraft((p) => ({ ...p, [f.name]: v }))}
                         textarea={f.textarea}
                         placeholder={f.placeholder}
+                        options={relationOptions?.[f.name]}
                       />
                     </div>
                   ))}

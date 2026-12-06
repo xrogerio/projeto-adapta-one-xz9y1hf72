@@ -1,6 +1,9 @@
+import { useMemo } from 'react'
 import { SectionCard, SectionLoading, SectionError } from '@/pages/admin/SectionCard'
 import { RecordList } from '@/pages/admin/RecordList'
 import { useAdminCollection } from '@/hooks/useAdminCollection'
+import { useRelationOptions } from '@/pages/admin/useRelationOptions'
+import { RelationCreateForm } from '@/pages/admin/sections/RelationCreateForm'
 import pb from '@/lib/pocketbase/client'
 
 /** Configuração de uma aba de múltiplos registros. */
@@ -12,7 +15,18 @@ export interface ListSectionConfig {
   collection: string
   sortField: string
   emptyLabel: string
-  fields: Array<{ name: string; label: string; textarea?: boolean; placeholder?: string }>
+  fields: Array<{
+    name: string
+    label: string
+    textarea?: boolean
+    placeholder?: string
+    /** Coleção de relação (ex.: character_groups): vira seletor no formulário. */
+    relation?: string
+    /** Texto do botão de criar um novo item da relação, no topo da seção. */
+    addLabel?: string
+    /** Rótulo do campo de nome ao criar um item da relação. */
+    createLabel?: string
+  }>
 }
 
 /** URL pública de arquivo do PocketBase para preview na lista. */
@@ -47,6 +61,14 @@ export default function ListSection({
 
   const listRecords = records as Array<Record<string, unknown> & { id: string }>
 
+  // Campo de relação (ex.: grupo do personagem): opções carregadas da coleção relacionada.
+  const relationField = config.fields.find((f) => f.relation)
+  const relation = useRelationOptions(relationField?.relation)
+  const relationOptions = useMemo(
+    () => (relationField ? { [relationField.name]: relation.options } : undefined),
+    [relationField, relation.options],
+  )
+
   const renderAvatar = withImageField
     ? (rec: Record<string, unknown> & { id: string }) => {
         const filename = rec[imageFieldName]
@@ -74,18 +96,30 @@ export default function ListSection({
       ) : loading ? (
         <SectionLoading />
       ) : (
-        <RecordList
-          collectionName={config.collection}
-          records={listRecords}
-          loading={loading}
-          error={error}
-          reload={reload}
-          sortField={config.sortField}
-          emptyLabel={config.emptyLabel}
-          fields={config.fields}
-          renderAvatar={renderAvatar}
-          fileField={withImageField ? imageFieldName : undefined}
-        />
+        <>
+          {relationField?.relation && (
+            <RelationCreateForm
+              collectionName={relationField.relation}
+              buttonLabel={relationField.addLabel ?? '+ Adicionar novo item'}
+              fieldLabel={relationField.createLabel ?? 'Nome'}
+              nextOrder={relation.options.length}
+              onCreated={relation.reload}
+            />
+          )}
+          <RecordList
+            collectionName={config.collection}
+            records={listRecords}
+            loading={loading}
+            error={error}
+            reload={reload}
+            sortField={config.sortField}
+            emptyLabel={config.emptyLabel}
+            fields={config.fields}
+            renderAvatar={renderAvatar}
+            fileField={withImageField ? imageFieldName : undefined}
+            relationOptions={relationOptions}
+          />
+        </>
       )}
     </SectionCard>
   )
