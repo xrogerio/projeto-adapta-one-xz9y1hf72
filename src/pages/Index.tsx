@@ -115,7 +115,7 @@ export default function Index() {
             <img
               src={data.hero.image}
               alt={[data.hero.titleMain, data.hero.titleSub].filter(Boolean).join(' ')}
-              className="block mx-auto w-auto h-auto max-w-[min(100%,560px)] sm:max-w-[min(100%,720px)] mb-6 bg-transparent border-0 shadow-none rounded-none"
+              className="block mx-auto w-auto h-auto max-w-[min(100%,336px)] sm:max-w-[min(100%,432px)] mb-6 bg-transparent border-0 shadow-none rounded-none"
             />
           ) : (
             <>
