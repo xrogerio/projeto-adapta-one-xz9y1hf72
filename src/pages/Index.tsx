@@ -515,36 +515,184 @@ export default function Index() {
             <h3 className="font-heading font-bold text-xl sm:text-2xl text-slate-900 mb-6 flex items-center gap-2">
               <Tv className="w-5 h-5 text-sky-600" />{' '}
               {data.episodesSection.guideHeading || 'Guia de Episódios (Temporada 1)'}
-                className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all"
-              >
-                {ep.youtubeId && <EpisodeVideo videoId={ep.youtubeId} title={ep.title} />}
-                <div className={ep.youtubeId ? 'flex items-start gap-4 pt-4' : 'flex items-start gap-4'}>
-                  <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 font-heading font-extrabold text-base flex items-center justify-center shrink-0 border border-sky-200">
-                    {ep.number}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h4 className="font-heading font-bold text-base sm:text-lg text-slate-900 truncate">
-                        {ep.title}
-                      </h4>
-                      <Badge
-                        variant="outline"
-                        className="text-[10px] font-bold text-sky-700 border-sky-200 shrink-0"
-                      >
-                        {ep.badge}
-                      </Badge>
-                    </div>
-                    <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
-                      {ep.synopsis}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            ))}
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {data.episodes.map((ep) => (
+                <div
+                  key={ep.id}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all"
+                >
+                  {ep.youtubeId && <EpisodeVideo videoId={ep.youtubeId} title={ep.title} />}
+                 <div className={ep.youtubeId ? 'flex items-start gap-4 pt-4' : 'flex items-start gap-4'}>
+                   <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 font-heading font-extrabold text-base flex items-center justify-center shrink-0 border border-sky-200">
+                     {ep.number}
+                   </div>
+                   <div className="flex-1 min-w-0">
+                     <div className="flex items-center justify-between gap-2 mb-1">
+                       <h4 className="font-heading font-bold text-base sm:text-lg text-slate-900 truncate">
+                         {ep.title}
+                       </h4>
+                       <Badge
+                         variant="outline"
+                         className="text-[10px] font-bold text-sky-700 border-sky-200 shrink-0"
+                       >
+                         {ep.badge}
+                       </Badge>
+                     </div>
+                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                       {ep.synopsis}
+                     </p>
+                   </div>
+                 className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all"
+               >
+                 {ep.youtubeId && <EpisodeVideo videoId={ep.youtubeId} title={ep.title} />}
+                 <div className={ep.youtubeId ? 'flex items-start gap-4 pt-4' : 'flex items-start gap-4'}>
+                   <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 font-heading font-extrabold text-base flex items-center justify-center shrink-0 border border-sky-200">
+                     {ep.number}
+                   </div>
+                   <div className="flex-1 min-w-0">
+                     <div className="flex items-center justify-between gap-2 mb-1">
+                       <h4 className="font-heading font-bold text-base sm:text-lg text-slate-900 truncate">
+                         {ep.title}
+                       </h4>
+                       <Badge
+                         variant="outline"
+                         className="text-[10px] font-bold text-sky-700 border-sky-200 shrink-0"
+                       >
+                         {ep.badge}
+                       </Badge>
+                     </div>
+                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                       {ep.synopsis}
+                     </p>
+                   </div>
+                 </div>
+               </div>
+             ))}
+           </div>
+         </div>
+       </div>
+     </section>
+
+      {/* =========================================================
+          TRILHA SONORA
+          ========================================================= */}
+=======
+             ))}
+            </div>
           </div>
         </div>
       </div>
     </section>
+
+      {/* =========================================================
+=======
+                 className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all"
+               >
+                 {ep.youtubeId && <EpisodeVideo videoId={ep.youtubeId} title={ep.title} />}
+                 <div className={ep.youtubeId ? 'flex items-start gap-4 pt-4' : 'flex items-start gap-4'}>
+                   <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 font-heading font-extrabold text-base flex items-center justify-center shrink-0 border border-sky-200">
+                     {ep.number}
+                   </div>
+                   <div className="flex-1 min-w-0">
+                     <div className="flex items-center justify-between gap-2 mb-1">
+                       <h4 className="font-heading font-bold text-base sm:text-lg text-slate-900 truncate">
+                         {ep.title}
+                       </h4>
+                       <Badge
+                         variant="outline"
+                         className="text-[10px] font-bold text-sky-700 border-sky-200 shrink-0"
+                       >
+                         {ep.badge}
+                       </Badge>
+                     </div>
+                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                       {ep.synopsis}
+                     </p>
+                   </div>
+                 </div>
+               </div>
+             ))}
+           </div>
+         </div>
+       </div>
+     </section>
+
+      {/* =========================================================
+          TRILHA SONORA
+          ========================================================= */}
+      <section
+=======
+                </div>
+              </div>
+            ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      {/* =========================================================
+          TRILHA SONORA
+          ========================================================= */}
+      <section
+=======
+                 className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all"
+               >
+                 {ep.youtubeId && <EpisodeVideo videoId={ep.youtubeId} title={ep.title} />}
+                 <div className={ep.youtubeId ? 'flex items-start gap-4 pt-4' : 'flex items-start gap-4'}>
+                   <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 font-heading font-extrabold text-base flex items-center justify-center shrink-0 border border-sky-200">
+                     {ep.number}
+                   </div>
+                   <div className="flex-1 min-w-0">
+                     <div className="flex items-center justify-between gap-2 mb-1">
+                       <h4 className="font-heading font-bold text-base sm:text-lg text-slate-900 truncate">
+                         {ep.title}
+                       </h4>
+                       <Badge
+                         variant="outline"
+                         className="text-[10px] font-bold text-sky-700 border-sky-200 shrink-0"
+                       >
+                         {ep.badge}
+                       </Badge>
+                     </div>
+                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                       {ep.synopsis}
+                     </p>
+                   </div>
+                 </div>
+               </div>
+             ))}
+           </div>
+         </div>
+       </div>
+     </section>
+
+      {/* =========================================================
+          TRILHA SONORA
+          ========================================================= */}
+=======
+             ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      {/* =========================================================
+          TRILHA SONORA
+          ========================================================= */}
+=======
+               </div>
+             ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      {/* =========================================================
 =======
                  className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all"
                >
