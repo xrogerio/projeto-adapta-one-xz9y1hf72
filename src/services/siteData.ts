@@ -4,6 +4,7 @@
 // ou vier vazio.
 
 import pb from '@/lib/pocketbase/client'
+import { extractYoutubeId } from '@/lib/youtube'
 import { SITE_DATA } from '@/data/siteContent'
 import { SITE_CHROME } from '@/data/siteChrome'
 
@@ -58,6 +59,8 @@ export interface EpisodeRow {
   title: string
   synopsis: string
   badge: string
+  /** ID de 11 caracteres do vídeo do YouTube (vazio quando o episódio não tem link). */
+  youtubeId: string
 }
 
 export interface VideoRow {
@@ -316,6 +319,7 @@ export function buildStaticSiteData(): SiteData {
       title: e.title,
       synopsis: e.synopsis,
       badge: e.badge,
+      youtubeId: '',
     })),
     videos: d.episodes.videos.map((v) => ({ ...v })),
     soundtrack: {
@@ -626,6 +630,7 @@ export async function loadSiteData(): Promise<SiteData> {
         title: asString(r.title, ''),
         synopsis: asString(r.synopsis, ''),
         badge: asString(r.badge, ''),
+        youtubeId: extractYoutubeId(asString(r.youtube_url, '')),
       }),
     )
     if (epRows.length) base.episodes = epRows

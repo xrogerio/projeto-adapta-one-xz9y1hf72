@@ -28,6 +28,8 @@ export interface ListSectionConfig {
     addLabel?: string
     /** Rótulo do campo de nome ao criar um item da relação. */
     createLabel?: string
+    /** Campo de link do YouTube: valida watch/youtu.be/shorts/embed antes de salvar. */
+    youtubeLink?: boolean
   }>
 }
 

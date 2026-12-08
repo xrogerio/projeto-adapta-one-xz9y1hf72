@@ -248,6 +248,12 @@ const EPISODES_CONFIG: ListSectionConfig = {
     { name: 'title', label: 'Título' },
     { name: 'synopsis', label: 'Sinopse', textarea: true },
     { name: 'badge', label: 'Etiqueta (ex.: Ep. 1)' },
+    {
+      name: 'youtube_url',
+      label: 'Link do YouTube',
+      placeholder: 'https://www.youtube.com/watch?v=…',
+      youtubeLink: true,
+    },
   ],
 }
 

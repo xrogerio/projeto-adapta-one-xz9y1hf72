@@ -3,10 +3,25 @@ import { CheckCircle2, ImagePlus, Loader2, Pencil, Plus, Trash2, X } from 'lucid
 import pb from '@/lib/pocketbase/client'
 import { getErrorMessage } from '@/lib/pocketbase/errors'
 import { adminSuccessToast, adminErrorToast } from '@/pages/admin/adminHelpers'
+import { extractYoutubeId } from '@/lib/youtube'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
+
+/** Mensagem de validação do campo de link do YouTube. */
+const YOUTUBE_HINT =
+  'Cole um link do YouTube (youtube.com/watch?v=…, youtu.be/…, /shorts/… ou /embed/…) ou o ID do vídeo.'
+
+/** Normaliza "youtube.com/…" para "https://youtube.com/…" e valida o link. */
+function normalizeYoutubeUrl(value: string): string | null {
+  const raw = value.trim()
+  if (!raw) return ''
+  if (extractYoutubeId(raw)) {
+    return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
+  }
+  return null
+}
 
 /** Marcados do campo no rascunho (ids separados por vírgula). */
 function selectedIds(value: string): string[] {
@@ -31,6 +46,7 @@ function ItemField({
   placeholder,
   options,
   multi = false,
+  youtubeLink = false,
 }: {
   label: string
   value: string
@@ -41,7 +57,10 @@ function ItemField({
   options?: RelationOption[]
   /** Seleção múltipla (checkboxes) — salva um array de ids no registro. */
   multi?: boolean
+  /** Campo de link do YouTube: mostra dica e marca valor inválido. */
+  youtubeLink?: boolean
 }) {
+  const invalidYoutube = youtubeLink && value.trim() !== '' && normalizeYoutubeUrl(value) === null
   const id = `item-${label.replace(/\s+/g, '-').toLowerCase()}`
   return (
     <div className="space-y-1.5">
@@ -102,6 +121,28 @@ function ItemField({
           placeholder={placeholder}
           className="rounded-xl bg-white border-slate-200 focus-visible:ring-sky-400"
         />
+      ) : youtubeLink ? (
+        <div className="space-y-1">
+          <Input
+            id={id}
+            type="url"
+            inputMode="url"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder ?? 'https://www.youtube.com/watch?v=…'}
+            aria-invalid={invalidYoutube || undefined}
+            className={`rounded-xl h-10 bg-white border-slate-200 focus-visible:ring-sky-400 ${
+              invalidYoutube ? 'border-red-400 focus-visible:ring-red-400' : ''
+            }`}
+          />
+          {invalidYoutube ? (
+            <p className="text-xs font-semibold text-red-600">
+              Link não reconhecido. {YOUTUBE_HINT}
+            </p>
+          ) : (
+            <p className="text-xs text-slate-400">{YOUTUBE_HINT}</p>
+          )}
+        </div>
       ) : (
         <Input
           id={id}
@@ -152,6 +193,8 @@ export function RecordList({
     placeholder?: string
     /** Relação multi (ex.: grupos do personagem): checkboxes, salva array. */
     multi?: boolean
+    /** Campo de link do YouTube: valida watch/youtu.be/shorts/embed antes de salvar. */
+    youtubeLink?: boolean
   }>
   /** Preview opcional do campo de arquivo (Personagens). */
   renderAvatar?: (rec: Record<string, unknown> & { id: string }) => React.ReactNode
@@ -196,6 +239,7 @@ export function RecordList({
       // Blindagem genérica: omite campos vazios/nulos quando a coluna já possui valor
       const payload: Record<string, unknown> = {}
       for (const [key, newVal] of Object.entries(draft)) {
+        const fieldDef = fields.find((f) => f.name === key)
         if (currentRec) {
           const currentVal = currentRec[key]
           const isCurrentFilled =
@@ -210,13 +254,24 @@ export function RecordList({
             (typeof newVal === 'string' && newVal.trim() === '') ||
             (Array.isArray(newVal) && newVal.length === 0)
 
-          // Campos de relação podem ser limpos (sem grupo): não aplicam a blindagem
-          if (isCurrentFilled && isNewEmpty && !relationOptions?.[key]) {
+          // Campos de relação e de link do YouTube podem ser limpos: não aplicam a blindagem
+          if (isCurrentFilled && isNewEmpty && !relationOptions?.[key] && !fieldDef?.youtubeLink) {
             continue
           }
         }
         // Relação multi (grupos): rascunho "id1,id2" vira array de ids.
-        const fieldDef = fields.find((f) => f.name === key)
+        // Link do YouTube: valida e normaliza (aceita sem https://); bloqueia link inválido.
+        if (fieldDef?.youtubeLink) {
+          const normalized = normalizeYoutubeUrl(String(newVal))
+          if (normalized === null) {
+            adminErrorToast(
+              'Link do YouTube não reconhecido. Use watch, youtu.be, shorts ou embed.',
+            )
+            return
+          }
+          payload[key] = normalized
+          continue
+        }
         payload[key] = fieldDef?.multi ? selectedIds(String(newVal)) : newVal
       }
 
@@ -243,6 +298,22 @@ export function RecordList({
       // Novo item vai para o fim da lista.
       const nextOrder = records.reduce((max, r) => Math.max(max, Number(r[sortField] ?? 0)), -1) + 1
       const payload: Record<string, unknown> = { ...draft }
+      // Link do YouTube: valida e normaliza; bloqueia link inválido.
+      for (const key of Object.keys(payload)) {
+        const fieldDef = fields.find((f) => f.name === key)
+        if (!fieldDef?.youtubeLink) continue
+        const normalized = normalizeYoutubeUrl(String(payload[key] ?? ''))
+        if (normalized === null) {
+          adminErrorToast('Link do YouTube não reconhecido. Use watch, youtu.be, shorts ou embed.')
+          setBusy(false)
+          return
+        }
+        if (normalized === '') {
+          delete payload[key]
+        } else {
+          payload[key] = normalized
+        }
+      }
       // Relação vazia no novo item não é enviada (fica sem grupo)
       for (const key of Object.keys(relationOptions ?? {})) {
         const fieldDef = fields.find((f) => f.name === key)
@@ -351,6 +422,7 @@ export function RecordList({
                 placeholder={f.placeholder}
                 options={relationOptions?.[f.name]}
                 multi={f.multi}
+                youtubeLink={f.youtubeLink}
               />
             </div>
           ))}
@@ -387,6 +459,7 @@ export function RecordList({
                         placeholder={f.placeholder}
                         options={relationOptions?.[f.name]}
                         multi={f.multi}
+                        youtubeLink={f.youtubeLink}
                       />
                     </div>
                   ))}
