@@ -131,6 +131,7 @@ export interface SiteData {
     fullText: string
     chips: string[]
     features: { title: string; description: string }[]
+    image: string
   }
   charactersSection: {
     sectionEyebrow: string
@@ -275,6 +276,7 @@ export function buildStaticSiteData(): SiteData {
       fullText: d.about.fullText,
       chips: d.about.chips,
       features: d.about.features.map((f) => ({ title: f.title, description: f.description })),
+      image: '',
     },
     charactersSection: {
       sectionEyebrow: SITE_CHROME.charactersSection.sectionEyebrow,
@@ -520,6 +522,7 @@ export async function loadSiteData(): Promise<SiteData> {
       fullText: asString(aboutRec.fullText, base.about.fullText),
       chips: asStringArray(aboutRec.chips, base.about.chips),
       features: aboutFeatures.length ? aboutFeatures : base.about.features,
+      image: filesUrl('about', asString(aboutRec.id, ''), asString(aboutRec.image, '')),
     }
 
     // ---- Personagens (cabeçalho da seção) -------------------------------------

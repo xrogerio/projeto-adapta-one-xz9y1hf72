@@ -245,19 +245,38 @@ export default function Index() {
             <p className="text-base sm:text-lg text-slate-600">{data.about.sectionSubtitle}</p>
           </div>
 
-          {/* Premise Quote Card */}
-          <div className="relative rounded-3xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border-2 border-sky-100 p-8 sm:p-10 lg:p-12 mb-12 shadow-sm">
-            <div className="absolute top-6 left-6 text-sky-200 text-6xl font-serif select-none pointer-events-none">
-              “
-            </div>
-            <div className="relative z-10 max-w-4xl mx-auto text-center">
-              <blockquote className="font-heading font-semibold text-lg sm:text-xl md:text-2xl text-slate-800 leading-relaxed mb-6 italic">
-                {data.about.quote}
-              </blockquote>
-              <div className="w-16 h-1 bg-gradient-to-r from-sky-400 to-orange-400 rounded-full mx-auto mb-6" />
-              <p className="text-slate-600 text-base sm:text-lg leading-relaxed text-justify sm:text-center">
-                {data.about.fullText}
-              </p>
+          {/* Premise Quote Card (com imagem opcional ao lado em telas grandes) */}
+          <div
+            className={
+              data.about.image ? 'grid gap-8 lg:grid-cols-2 lg:items-center mb-12' : undefined
+            }
+          >
+            {data.about.image && (
+              <img
+                src={data.about.image}
+                alt={data.about.sectionTitle}
+                width={1200}
+                height={900}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto aspect-[4/3] object-cover rounded-3xl shadow-lg border border-sky-100"
+              />
+            )}
+            <div
+              className={`relative rounded-3xl bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-50 border-2 border-sky-100 p-8 sm:p-10 lg:p-12 shadow-sm ${data.about.image ? '' : 'mb-12'}`}
+            >
+              <div className="absolute top-6 left-6 text-sky-200 text-6xl font-serif select-none pointer-events-none">
+                “
+              </div>
+              <div className="relative z-10 max-w-4xl mx-auto text-center">
+                <blockquote className="font-heading font-semibold text-lg sm:text-xl md:text-2xl text-slate-800 leading-relaxed mb-6 italic">
+                  {data.about.quote}
+                </blockquote>
+                <div className="w-16 h-1 bg-gradient-to-r from-sky-400 to-orange-400 rounded-full mx-auto mb-6" />
+                <p className="text-slate-600 text-base sm:text-lg leading-relaxed text-justify sm:text-center">
+                  {data.about.fullText}
+                </p>
+              </div>
             </div>
           </div>
 

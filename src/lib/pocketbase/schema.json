@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T19:52:34.995Z",
+  "generatedAt": "2026-12-08T01:51:48.041Z",
   "collections": [
     {
       "name": "users",
@@ -440,6 +440,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "image",
+          "type": "file",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_about_key ON about (key)"]

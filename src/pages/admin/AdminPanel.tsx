@@ -112,6 +112,9 @@ const ABOUT_CONFIG: SectionConfig = {
   title: 'Sobre a série',
   description: 'Textos, chips e destaques da seção Sobre a série.',
   collection: 'about',
+  imageField: 'image',
+  imageLabel: 'Imagem da seção Sobre a série',
+  imagePreviewClass: 'w-40 h-40',
   fields: [
     { name: 'sectionEyebrow', label: 'Rótulo da seção' },
     { name: 'sectionTitle', label: 'Título da seção' },
