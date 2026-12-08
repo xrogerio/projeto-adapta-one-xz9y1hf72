@@ -241,7 +241,8 @@ const EPISODES_CONFIG: ListSectionConfig = {
   title: 'Episódios (1ª temporada)',
   description: 'Guia de episódios exibido na seção de episódios do site.',
   collection: 'episodes',
-  sortField: 'number',
+  // Mesma ordem do site público (siteData ordena por sort_order).
+  sortField: 'sort_order',
   emptyLabel: 'Nenhum episódio cadastrado.',
   fields: [
     { name: 'number', label: 'Número (ex.: 01)' },
