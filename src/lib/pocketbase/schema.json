@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T01:51:48.041Z",
+  "generatedAt": "2026-12-08T01:59:41.261Z",
   "collections": [
     {
       "name": "users",
@@ -1040,6 +1040,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "youtube_url",
+          "type": "text",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": ["CREATE INDEX idx_episodes_order ON episodes (sort_order)"]

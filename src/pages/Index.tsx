@@ -30,6 +30,7 @@ import { CharacterAvatar } from '@/components/CharacterAvatar'
 import { HeroBackgroundVideo } from '@/components/HeroBackgroundVideo'
 import { CharacterCoverFlow } from '@/components/CharacterCoverFlow'
 import { CharacterDetailCard } from '@/components/CharacterDetailCard'
+import { EpisodeVideo } from '@/components/EpisodeVideo'
 import { useSiteData } from '@/hooks/useSiteData'
 
 export default function Index() {
@@ -226,13 +227,13 @@ export default function Index() {
               </div>
             ))}
           </div>
-        </div>
-      </section>
+       </div>
+                </section>
 
-      {/* =========================================================
-          SOBRE A SÉRIE
-          ========================================================= */}
-      <section id="sobre" className="py-20 px-4 sm:px-6 lg:px-8 bg-white relative">
+     {/* =========================================================
+         SOBRE A SÉRIE
+         ========================================================= */}
+     <section id="sobre" className="py-20 px-4 sm:px-6 lg:px-8 bg-white relative">
         <div className="max-w-6xl mx-auto">
           {/* Eyebrow & Title */}
           <div className="text-center max-w-3xl mx-auto mb-12">
@@ -514,14 +515,10 @@ export default function Index() {
             <h3 className="font-heading font-bold text-xl sm:text-2xl text-slate-900 mb-6 flex items-center gap-2">
               <Tv className="w-5 h-5 text-sky-600" />{' '}
               {data.episodesSection.guideHeading || 'Guia de Episódios (Temporada 1)'}
-            </h3>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4">
-              {data.episodes.map((ep) => (
-                <div
-                  key={ep.number}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all flex items-start gap-4"
-                >
+                className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all"
+              >
+                {ep.youtubeId && <EpisodeVideo videoId={ep.youtubeId} title={ep.title} />}
+                <div className={ep.youtubeId ? 'flex items-start gap-4 pt-4' : 'flex items-start gap-4'}>
                   <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 font-heading font-extrabold text-base flex items-center justify-center shrink-0 border border-sky-200">
                     {ep.number}
                   </div>
@@ -542,11 +539,43 @@ export default function Index() {
                     </p>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            ))}
           </div>
         </div>
-      </section>
+      </div>
+    </section>
+=======
+                 className="rounded-2xl border border-slate-200 bg-white p-5 hover:border-sky-300 hover:shadow-md transition-all"
+               >
+                 {ep.youtubeId && <EpisodeVideo videoId={ep.youtubeId} title={ep.title} />}
+                 <div className={ep.youtubeId ? 'flex items-start gap-4 pt-4' : 'flex items-start gap-4'}>
+                   <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 font-heading font-extrabold text-base flex items-center justify-center shrink-0 border border-sky-200">
+                     {ep.number}
+                   </div>
+                   <div className="flex-1 min-w-0">
+                     <div className="flex items-center justify-between gap-2 mb-1">
+                       <h4 className="font-heading font-bold text-base sm:text-lg text-slate-900 truncate">
+                         {ep.title}
+                       </h4>
+                       <Badge
+                         variant="outline"
+                         className="text-[10px] font-bold text-sky-700 border-sky-200 shrink-0"
+                       >
+                         {ep.badge}
+                       </Badge>
+                     </div>
+                     <p className="text-slate-600 text-xs sm:text-sm leading-relaxed">
+                       {ep.synopsis}
+                     </p>
+                   </div>
+                 </div>
+               </div>
+             ))}
+           </div>
+         </div>
+       </div>
+     </section>
 
       {/* =========================================================
           TRILHA SONORA
