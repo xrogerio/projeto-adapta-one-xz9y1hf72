@@ -661,7 +661,14 @@ export async function loadSiteData(): Promise<SiteData> {
     if (linkRows.length) base.socialLinks = linkRows
 
     return base
-  } catch (_err) {
+  } catch (err) {
+    // Falha silenciosa nunca mais: sem este aviso, um erro de rede ou de
+    // coleção derruba o site inteiro para o fallback estático sem deixar
+    // rastro (foi exatamente o sintoma do link de episódio "não refletido").
+    console.warn(
+      '[siteData] falha ao carregar conteúdo do PocketBase; usando fallback estático.',
+      err,
+    )
     return base
   }
 }
