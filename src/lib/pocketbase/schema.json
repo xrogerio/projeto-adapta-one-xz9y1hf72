@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T03:01:53.185Z",
+  "generatedAt": "2026-12-08T03:14:49.871Z",
   "collections": [
     {
       "name": "users",
@@ -598,6 +598,12 @@
           "required": false,
           "system": false,
           "autodateTriggers": ["onCreate", "onUpdate"]
+        },
+        {
+          "name": "episodesSeedLocked",
+          "type": "text",
+          "required": false,
+          "system": false
         }
       ],
       "indexes": ["CREATE UNIQUE INDEX idx_site_episodes_key ON site_episodes (key)"]
